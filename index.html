@@ -293,7 +293,7 @@ function renderCfg(){
 $('#presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;PI=+b.dataset.p;const p=PRESETS[PI];CNT={...p.c};$('#edge').value=p.edge;$('#rev').checked=!!p.rev;renderCfg()};
 $('#counts').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=b.dataset.r;CNT[r]=Math.max(0,Math.min(r==='villager'||r==='wolf'?8:2,(CNT[r]||0)+ +b.dataset.d));PI=-1;renderCfg()};
 ['#edge','#rev','#wself','#myrole','#sher'].forEach(s=>$(s).addEventListener('change',renderCfg));
-const RULES=ORDER.map(r=>`<p><b>${R[r].n}</b>　${R[r].d}</p>`).join('')+'<p><b>屠城／屠邊</b>　屠城：狼數 ≥ 好人數即狼勝。屠邊：神職全滅或村民全滅即狼勝。所有狼（含機械狼）出局則好人勝。</p><p><b>警長</b>　第一天先競選：選擇上警或不上警，上警者輪流發言、可退水，警下玩家投票（退水者不能投）。平票進 PK，再平票警徽流失。警長放逐投票算 1.5 票。第一天白天隨機從一人開始發言；之後由警長選擇發言方向（有死者選死左／死右，平安夜選警左／警右），警長最後發言歸票。警長出局時可移交或撕毀警徽；自爆的警長警徽流失。</p><p><b>夜晚順序</b>　機械狼學技能（首夜）→ 守衛 → 狼人刀人 → 狼美人魅惑 → 女巫 → 預言家／通靈師查驗。天亮後公布死訊，不公布死因。</p><p><b>放逐投票</b>　所有存活玩家同時投票（翻牌白痴不能投），可棄票。最高票出局；平票則平票者 PK 發言，其他人在 PK 者中再投一次，再平票則無人出局。</p><p><b>遺言</b>　只有首夜出局（被刀、被毒等）與白天被投票放逐的玩家有遺言。被開槍帶走、殉情、決鬥出局、之後夜晚死亡都沒有遺言。</p><p><b>自爆</b>　狼人、狼王、狼美人可在白天（含警長競選）翻牌自爆：自身出局並直接進入黑夜，當天發言與投票取消。警長競選中自爆則警徽流失。自爆的狼王不能開槍，自爆的狼美人魅惑不生效。</p><p><b>開槍</b>　獵人、狼王出局時可開槍帶走一人；被毒、殉情、自爆則不能開槍。獵人每晚會私訊得知開槍狀態。</p><p><b>語音</b>　按右上「加入語音」開麥克風。預設只有輪到你發言（含遺言）時麥克風才會開，夜晚全員閉麥；主持人可設定白天自由麥。</p>';
+const RULES=ORDER.map(r=>`<p><b>${R[r].n}</b>　${R[r].d}</p>`).join('')+'<p><b>屠城／屠邊</b>　屠城：狼數 ≥ 好人數即狼勝。屠邊：神職全滅或村民全滅即狼勝。所有狼（含機械狼）出局則好人勝。</p><p><b>警長</b>　第一天先競選：選擇上警或不上警，上警者輪流發言；從上警到開始投票前隨時可按「退水」（發言結束後還有 10 秒），退水者不能投票。警下玩家投票。平票進 PK，再平票警徽流失。警長放逐投票算 1.5 票。第一天白天隨機從一人開始發言；之後由警長選擇發言方向（有死者選死左／死右，平安夜選警左／警右），警長最後發言歸票。警長出局時可移交或撕毀警徽；自爆的警長警徽流失。</p><p><b>夜晚順序</b>　機械狼學技能（首夜）→ 守衛 → 狼人刀人 → 狼美人魅惑 → 女巫 → 預言家／通靈師查驗。天亮後公布死訊，不公布死因。</p><p><b>放逐投票</b>　所有存活玩家同時投票（翻牌白痴不能投），可棄票。最高票出局；平票則平票者 PK 發言，其他人在 PK 者中再投一次，再平票則無人出局。</p><p><b>遺言</b>　只有首夜出局（被刀、被毒等）與白天被投票放逐的玩家有遺言。被開槍帶走、殉情、決鬥出局、之後夜晚死亡都沒有遺言。</p><p><b>自爆</b>　狼人、狼王、狼美人可在白天（含警長競選）翻牌自爆：自身出局並直接進入黑夜，當天發言與投票取消。警長競選中自爆則警徽流失。自爆的狼王不能開槍，自爆的狼美人魅惑不生效。</p><p><b>開槍</b>　獵人、狼王出局時可開槍帶走一人；被毒、殉情、自爆則不能開槍。獵人每晚會私訊得知開槍狀態。</p><p><b>語音</b>　按右上「加入語音」開麥克風。預設只有輪到你發言（含遺言）時麥克風才會開，夜晚全員閉麥；主持人可設定白天自由麥。</p>';
 $('#rules').innerHTML=RULES;$('#rules2').innerHTML=RULES;
 
 
@@ -432,7 +432,7 @@ function onPlayers(v){
 function lobbyPub(){if(ROOMREF&&NET.host){rr('lobby').set(cfgText());rr('pub').set({lobby:1})}}
 
 /* ================= 主持端：引擎 ================= */
-let P=[],ME=null,day=0,LOG=[],over=null,G={},SPK=0,RUN=0,GID=0,LOBBY=true,fast=false,EDGE=1,REV=0,WSELF=0,PH=['準備中','',0],askSeq=0,cfgShort='',CNT0={},SHER=1,STIME=120,VM='turn',VOTES=[],INTERRUPT=null,BOOMOK=false;
+let P=[],ME=null,day=0,LOG=[],over=null,G={},SPK=0,RUN=0,GID=0,LOBBY=true,fast=false,EDGE=1,REV=0,WSELF=0,PH=['準備中','',0],askSeq=0,cfgShort='',CNT0={},SHER=1,STIME=120,VM='turn',VOTES=[],INTERRUPT=null,BOOMOK=false,ELECT=null;
 const S=n=>P[n-1];
 const alive=()=>P.filter(p=>p.alive);
 const others=p=>alive().filter(x=>x!==p);
@@ -449,7 +449,7 @@ function setPhase(a,b,n){PH=[a,b,n?1:0];sync()}
 let dirty=false,PUBDIRTY=false,LASTBK=-1;
 function sync(){if(dirty)return;dirty=true;queueMicrotask(()=>{dirty=false;if(GID&&!LOBBY){render();PUBDIRTY=true}})}
 function push(p){sync();if(ROOMREF&&NET.host&&p.pid&&p.ctl===p.pid)sendPriv(p)}
-function buildPub(){return{g:GID,ph:PH,spk:SPK,over:over||'',n:LOG.length,cfg:cfgShort,vm:VM,votes:VOTES,bk:BOOMOK&&!INTERRUPT?1:0,seats:P.map(p=>[p.seat,p.name,p.alive?1:0,p.pid?1:0,(p.revealed||over)?p.role:'',p.idiot?1:0,over&&p.learned||'',p.sheriff?1:0])}}
+function buildPub(){return{g:GID,ph:PH,spk:SPK,over:over||'',n:LOG.length,cfg:cfgShort,vm:VM,votes:VOTES,eq:ELECT?[...ELECT.cands].filter(x=>!ELECT.quit.has(x)):[],bk:BOOMOK&&!INTERRUPT?1:0,seats:P.map(p=>[p.seat,p.name,p.alive?1:0,p.pid?1:0,(p.revealed||over)?p.role:'',p.idiot?1:0,over&&p.learned||'',p.sheriff?1:0])}}
 function record(t,rows,abst,res){VOTES.push({t,r:rows.map(([s,v,sc])=>[+s,v,sc]),a:abst,res});sync()}
 function knownMap(p){const k={};if(isPack(p))P.forEach(x=>{if(isPack(x)&&x!==p)k[x.seat]=x.role});if(p.role==='mech'&&p.knownMate)k[p.knownMate]=S(p.knownMate).role;return k}
 function buildPriv(p){
@@ -493,7 +493,7 @@ function decideAny(ps,req,aiFn){
 async function onActSnap(s){
   const pid=s.key,m=s.val(),p=P.find(x=>x.pid===pid&&x.ctl===pid),pl=PLAYERS[pid];
   if(!p||!pl||!m||!m.iv)return;
-  try{const o=await dec(pl.pk,m);if(o.g!==GID)return;if(o.id==='boom')requestBoom(p);else resolveAsk(p,o.id,o.v)}catch(e){}
+  try{const o=await dec(pl.pk,m);if(o.g!==GID)return;if(o.id==='boom')requestBoom(p);else if(o.id==='quit')requestQuit(p);else resolveAsk(p,o.id,o.v)}catch(e){}
 }
 
 /* ================= 電腦玩家 ================= */
@@ -667,13 +667,22 @@ async function election(){
   if(cands.length===al.length){logp('全員上警，沒有警下玩家可以投票，警徽流失。','an');record('警長競選',[],[],'全員上警，警徽流失');return}
   const st=Math.floor(Math.random()*cands.length),order=cands.slice(st).concat(cands.slice(0,st));
   logp(`警上發言從 ${order[0].seat}號 開始`,'hd');
-  for(const p of order){if(INTERRUPT)return;await speech(p,'elect');await wait(300)}
+  ELECT={cands:new Set(seats(cands)),quit:new Set()};sync();
+  for(const p of order){
+    if(INTERRUPT){ELECT=null;return}
+    if(ELECT.quit.has(p.seat))continue;
+    await speech(p,'elect');await wait(300);
+    cands.filter(c=>c.ctl==='ai'&&!c.claim&&!ELECT.quit.has(c.seat)&&c!==p).forEach(c=>{
+      const claimed=cands.some(x=>x.claim&&!ELECT.quit.has(x.seat));
+      if(Math.random()<(claimed?(isWolf(c)?.08:.25):.06))requestQuit(c);
+    });
+  }
+  if(INTERRUPT){ELECT=null;return}
+  setPhase('第 1 天','最後退水時間');logp('警上發言結束，10 秒內還可以退水。','hd');
+  await wait(10000);
+  const quitSet=ELECT.quit;ELECT=null;sync();
   if(INTERRUPT)return;
-  setPhase('第 1 天','退水');
-  const stay=await Promise.all(cands.map(p=>decide(p,{kind:'pick',title:'要退水嗎？（退水後不能投警長票）',valid:[],btns:[['繼續競選',1],['退水',0]],sec:20,dflt:1},()=>p.claim?1:(Math.random()<.25?0:1))));
-  if(INTERRUPT)return;
-  const quit=cands.filter((p,i)=>stay[i]===0);cands=cands.filter((p,i)=>stay[i]!==0);
-  if(quit.length)logp(`退水：${seats(quit).join('、')}號`,'an');
+  const quit=cands.filter(p=>quitSet.has(p.seat));cands=cands.filter(p=>!quitSet.has(p.seat));
   if(!cands.length){logp('全部退水，警徽流失。','an');record('警長競選',[],[],'全部退水，警徽流失');return}
   if(cands.length===1){cands[0].sheriff=true;logp(`只剩 ${cands[0].seat}號，自動當選警長。`,'an');record('警長競選',[],[],`${cands[0].seat}號 自動當選`);sync();return}
   const voters=al.filter(p=>!cands.includes(p)&&!quit.includes(p));
@@ -714,6 +723,12 @@ async function knightDuel(p){
   const tg=S(t);
   if(isWolf(tg)){logp(`${t}號 是狼人，被騎士擊殺！直接進入黑夜。`,'an');await dayKill(tg,'duel');return'night'}
   logp(`${t}號 是好人，騎士 ${p.seat}號 以死謝罪。`,'an');await dayKill(p,'duel');BOOMOK=true;return'go';
+}
+function requestQuit(p){
+  if(!p||!ELECT||!ELECT.cands.has(p.seat)||ELECT.quit.has(p.seat))return;
+  ELECT.quit.add(p.seat);logp(`${p.seat}號 退水。`,'an');
+  if(SPK===p.seat&&p.ask&&p.ask.kind==='speech')resolveAsk(p,p.ask.id,'');
+  sync();
 }
 function requestBoom(p){
   if(!p||over||LOBBY||!BOOMOK||INTERRUPT||!p.alive||!isPack(p))return;
@@ -825,7 +840,7 @@ function end(w){
 /* ================= 開始 ================= */
 async function start(){
   RUN++;GID=Date.now()%1e9;LOBBY=false;
-  CNT0={...CNT};EDGE=+$('#edge').value;REV=$('#rev').checked?1:0;WSELF=+$('#wself').value;fast=$('#fast').checked;cfgShort=cfgText();SHER=$('#sher').checked?1:0;STIME=Math.max(0,parseInt($('#stime').value)||0);VM=$('#vmode').value;VOTES=[];INTERRUPT=null;BOOMOK=false;
+  CNT0={...CNT};EDGE=+$('#edge').value;REV=$('#rev').checked?1:0;WSELF=+$('#wself').value;fast=$('#fast').checked;cfgShort=cfgText();SHER=$('#sher').checked?1:0;STIME=Math.max(0,parseInt($('#stime').value)||0);VM=$('#vmode').value;VOTES=[];INTERRUPT=null;BOOMOK=false;ELECT=null;
   const my=$('#myrole').value,spect=my==='spect',n=total(CNT);
   let roles=shuffle(ORDER.flatMap(r=>Array(CNT[r]||0).fill(r)));
   const humans=[];
@@ -880,10 +895,11 @@ function renderVotes(vs){
   const sig=JSON.stringify(vs);if(sig===VOTESIG)return;VOTESIG=sig;
   $('#votes').innerHTML=vs.length?vs.map(v=>`<div class="vr"><h4>${esc(v.t)}</h4>${(Array.isArray(v.r)?v.r:[]).map(r=>`<p>${esc(r[0])}號 ← ${esc((Array.isArray(r[1])?r[1]:[]).join('、'))}（${esc(r[2])}票）</p>`).join('')}${Array.isArray(v.a)&&v.a.length?`<p class="mute">棄票：${esc(v.a.join('、'))}</p>`:''}<p class="res">${esc(v.res||'')}</p></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有投票。</p>';
 }
-async function sendBoom(){
-  if(!ROOMREF||NET.host){requestBoom(ME);return}
-  try{await rr('act/'+PID).set(await enc(NET.hostPk,{g:CG,id:'boom',v:0,n:Date.now()}))}catch(e){}
+async function sendAct(id){
+  if(!ROOMREF||NET.host){if(id==='boom')requestBoom(ME);else if(id==='quit')requestQuit(ME);return}
+  try{await rr('act/'+PID).set(await enc(NET.hostPk,{g:CG,id,v:0,n:Date.now()}))}catch(e){}
 }
+const sendBoom=()=>sendAct('boom');
 function resetLogDom(){$('#log').innerHTML='';LOGEL=[]}
 function view(){
   if(!ROOMREF||NET.host)return{pub:buildPub(),me:ME?buildPriv(ME):{god:true,roles:P.map(x=>[x.role,x.learned||'']),notes:[],known:{}},logs:LOG,local:true};
@@ -930,7 +946,9 @@ function render(){
   else if(wt)wt.remove();
   const myRole=R[me.role];
   const canBoom=myRole&&PACK.includes(me.role)&&!me.god&&pub.bk&&!pub.over;
-  $('#mine').innerHTML=myRole?`<div class="row" style="gap:12px;align-items:center"><span style="width:56px;height:56px;display:block">${avatar(me.role)}</span><h3 style="margin:0">${me.seat}號｜你的身分：<span>${myRole.n}${me.role==='mech'&&R[me.learned]?'（學到 '+R[me.learned].n+'）':''}</span></h3></div>${me.gun?`<span class="gun">${GUN(me.gun==='ok')}${me.gun==='ok'?'開槍狀態：可以開槍':'開槍狀態：不能開槍'}</span>`:''}<ul>${(me.notes||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${canBoom?`<div class="row" style="margin-top:10px"><button class="btn" id="boom" style="border-color:var(--red);color:#ffb3b8">${BOOMARM?'確定自爆？再按一次':'自爆'}</button></div>`:''}`:`<h3>${pub.over?'遊戲結束':v.local?'觀戰中':'等待身分…'}</h3><p class="mute" style="margin:0;font-size:14px">${esc(pub.cfg||'')}</p>`;
+  const canQuit=myRole&&Array.isArray(pub.eq)&&pub.eq.includes(me.seat);
+  $('#mine').innerHTML=myRole?`<div class="row" style="gap:12px;align-items:center"><span style="width:56px;height:56px;display:block">${avatar(me.role)}</span><h3 style="margin:0">${me.seat}號｜你的身分：<span>${myRole.n}${me.role==='mech'&&R[me.learned]?'（學到 '+R[me.learned].n+'）':''}</span></h3></div>${me.gun?`<span class="gun">${GUN(me.gun==='ok')}${me.gun==='ok'?'開槍狀態：可以開槍':'開槍狀態：不能開槍'}</span>`:''}<ul>${(me.notes||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${canQuit?`<div class="row" style="margin-top:10px"><button class="btn" id="quit" style="border-color:var(--moon);color:var(--moon)">退水（退出警長競選）</button><span class="mute" style="font-size:13px">投票開始前隨時可按</span></div>`:''}${canBoom?`<div class="row" style="margin-top:10px"><button class="btn" id="boom" style="border-color:var(--red);color:#ffb3b8">${BOOMARM?'確定自爆？再按一次':'自爆'}</button></div>`:''}`:`<h3>${pub.over?'遊戲結束':v.local?'觀戰中':'等待身分…'}</h3><p class="mute" style="margin:0;font-size:14px">${esc(pub.cfg||'')}</p>`;
+  if($('#quit'))$('#quit').onclick=()=>sendAct('quit');
   if($('#boom'))$('#boom').onclick=()=>{if(!BOOMARM){BOOMARM=true;render();setTimeout(()=>{BOOMARM=false;render()},4000);return}BOOMARM=false;sendBoom()};
   renderVotes(pub.votes);
   micGate(v);
