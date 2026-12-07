@@ -289,13 +289,36 @@ function renderCfg(){
   let warn='';
   if(n<5)warn='至少 5 人。';else if(n>16)warn='最多 16 人。';else if(!w)warn='至少要有一隻狼。';else if(w*2>=n)warn='狼太多了。';else if(hum>n)warn=`真人 ${hum} 位，超過座位數。`;
   $('#gowarn').textContent=warn;$('#go').disabled=!!warn;
+  setRules($('#rules'),ORDER.filter(r=>CNT[r]),$('#sher').checked?1:0,$('#edge').value==='1'?1:0);
   if(NET.host&&LOBBY)lobbyPub();
 }
 $('#presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;PI=+b.dataset.p;const p=PRESETS[PI];CNT={...p.c};$('#edge').value=p.edge;$('#rev').checked=!!p.rev;renderCfg()};
 $('#counts').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=b.dataset.r;CNT[r]=Math.max(0,Math.min(r==='villager'||r==='wolf'?8:2,(CNT[r]||0)+ +b.dataset.d));PI=-1;renderCfg()};
 ['#edge','#rev','#wself','#myrole','#sher'].forEach(s=>$(s).addEventListener('change',renderCfg));
-const RULES=ORDER.map(r=>`<p><b>${R[r].n}</b>　${R[r].d}</p>`).join('')+'<p><b>屠城／屠邊</b>　屠城：狼數 ≥ 好人數即狼勝。屠邊：神職全滅或村民全滅即狼勝。所有狼（含機械狼）出局則好人勝。</p><p><b>警長</b>　第一天先競選：選擇上警或不上警，上警者輪流發言；從上警到開始投票前隨時可按「退水」（發言結束後還有 10 秒），退水者不能投票。警下玩家投票。平票進 PK，再平票警徽流失。警長放逐投票算 1.5 票。第一天白天隨機從一人開始發言；之後由警長選擇發言方向（有死者選死左／死右，平安夜選警左／警右），警長最後發言歸票。警長出局時可移交或撕毀警徽；自爆的警長警徽流失。</p><p><b>夜晚順序</b>　守衛 → 狼人刀人 → 狼美人魅惑 → 機械狼環節（首夜學技能並使用技能）→ 女巫 → 預言家／通靈師查驗 → 獵人確認開槍狀態。天亮後公布死訊，不公布死因。</p><p><b>放逐投票</b>　所有存活玩家同時投票（翻牌白痴不能投），可棄票。最高票出局；平票則平票者 PK 發言，其他人在 PK 者中再投一次，再平票則無人出局。</p><p><b>遺言</b>　只有首夜出局（被刀、被毒等）與白天被投票放逐的玩家有遺言。被開槍帶走、殉情、決鬥出局、之後夜晚死亡都沒有遺言。</p><p><b>自爆</b>　狼人、狼王、狼美人可在白天（含警長競選）翻牌自爆：自身出局並直接進入黑夜，當天發言與投票取消。警長競選中自爆則警徽流失。自爆的狼王不能開槍，自爆的狼美人魅惑不生效。</p><p><b>開槍</b>　獵人、狼王出局時可開槍帶走一人；被毒、殉情、自爆則不能開槍。獵人每晚會私訊得知開槍狀態。</p><p><b>語音</b>　按上方「加入語音」開麥克風（電腦、iPhone、Android 都可以；手機請用 Safari 或 Chrome 開，不要用 LINE 內建瀏覽器，玩的時候不要關螢幕或切到別的 App）。預設只有輪到你發言（含遺言）時麥克風才會開，夜晚全員閉麥；主持人可設定白天自由麥。</p>';
-$('#rules').innerHTML=RULES;$('#rules2').innerHTML=RULES;
+function rulesFor(roles,sher,edge){
+  const has=r=>roles.includes(r),any=a=>a.some(has);
+  const out=ORDER.filter(has).map(r=>`<p><b>${R[r].n}</b>　${R[r].d}</p>`);
+  out.push(`<p><b>勝利條件</b>　${edge?'屠邊：神職全滅或村民全滅即狼勝。':'屠城：狼數 ≥ 好人數即狼勝。'}所有狼${has('mech')?'（含機械狼）':''}出局則好人勝。</p>`);
+  const steps=[];
+  if(has('guard'))steps.push('守衛');if(has('doctor'))steps.push('醫生');
+  steps.push('狼人刀人');if(has('beauty'))steps.push('狼美人魅惑');
+  if(has('mech'))steps.push('機械狼環節（首夜學技能並使用）');
+  if(has('witch'))steps.push('女巫');if(has('seer'))steps.push('預言家查驗');if(has('psychic'))steps.push('通靈師查驗');
+  if(has('hunter')||has('mech'))steps.push('獵人確認開槍狀態');
+  out.push(`<p><b>夜晚順序</b>　${steps.join(' → ')}。天亮後公布死訊，不公布死因。</p>`);
+  if(has('guard')&&has('witch'))out.push('<p><b>同守同救</b>　守衛守的人被女巫用解藥救，該玩家仍會死亡。</p>');
+  if(sher)out.push('<p><b>警長</b>　第一天先競選：選擇上警或不上警，上警者輪流發言；從上警到開始投票前隨時可按「退水」（發言結束後還有 10 秒），退水者不能投票。警下玩家投票，平票進 PK，再平票警徽流失。警長放逐投票算 1.5 票。之後由警長選擇發言方向（有死者選死左／死右，平安夜選警左／警右），警長最後發言歸票。警長出局時可移交或撕毀警徽；自爆的警長警徽流失。</p>');
+  out.push(`<p><b>發言</b>　第一天白天隨機從一人開始發言${sher?'，警長最後':''}。${sher?'':'之後從昨晚死者的下一位開始。'}</p>`);
+  out.push('<p><b>放逐投票</b>　所有存活玩家同時投票，可棄票。最高票出局；平票則平票者 PK 發言，其他人在 PK 者中再投一次，再平票則無人出局。'+(has('idiot')?'翻牌的白痴不能投票。':'')+'</p>');
+  out.push('<p><b>遺言</b>　只有首夜出局（被刀、被毒等）與白天被投票放逐的玩家有遺言。'+(any(['hunter','wolfking','mech'])?'被開槍帶走、':'')+(has('beauty')?'殉情、':'')+(has('knight')?'決鬥出局、':'')+'之後夜晚死亡都沒有遺言。</p>');
+  if(any(PACK))out.push(`<p><b>自爆</b>　${PACK.filter(has).map(r=>R[r].n).join('、')}可在白天（含警長競選）翻牌自爆：自身出局並直接進入黑夜，當天發言與投票取消。${sher?'警長競選中自爆則警徽流失。':''}${has('wolfking')?'自爆的狼王不能開槍。':''}${has('beauty')?'自爆的狼美人魅惑不生效。':''}</p>`);
+  if(any(['hunter','wolfking','mech']))out.push(`<p><b>開槍</b>　${[has('hunter')&&'獵人',has('wolfking')&&'狼王',has('mech')&&'學到獵人的機械狼'].filter(Boolean).join('、')}出局時可開槍帶走一人；被毒${has('beauty')?'、殉情':''}、自爆則不能開槍。${has('hunter')?'獵人每晚會看到開槍手勢。':''}</p>`);
+  out.push('<p><b>語音</b>　按上方「加入語音」開麥克風（電腦、iPhone、Android 都可以；手機請用 Safari 或 Chrome 開，不要用 LINE 內建瀏覽器，玩的時候不要關螢幕或切到別的 App）。預設只有輪到你發言（含遺言）時麥克風才會開，夜晚全員閉麥；主持人可設定白天自由麥。</p>');
+  out.push('<p><b>猜身分</b>　點別人的座位可以標記你猜的身分，只有你自己看得到。</p>');
+  return out.join('');
+}
+let RULESIG='';
+function setRules(el,roles,sher,edge){const sig=roles.join()+sher+edge;if(el.dataset.sig===sig)return;el.dataset.sig=sig;el.innerHTML=rulesFor(roles,sher,edge)}
 
 
 /* ================= 職業頭像（原創 SVG） ================= */
@@ -979,6 +1002,7 @@ function render(){
   if($('#quit'))$('#quit').onclick=()=>sendAct('quit');
   if($('#boom'))$('#boom').onclick=()=>{if(!BOOMARM){BOOMARM=true;render();setTimeout(()=>{BOOMARM=false;render()},4000);return}BOOMARM=false;sendBoom()};
   renderVotes(pub.votes);
+  {const c=String(pub.cfg||'');setRules($('#rules2'),ORDER.filter(r=>new RegExp('[：、]'+R[r].n+'(×|、|｜)').test(c)),c.includes('有警長')?1:0,c.includes('屠邊')?1:0)}
   micGate(v);
   const L=$('#log'),stick=L.scrollTop+L.clientHeight>=L.scrollHeight-40;
   v.logs.forEach((e,i)=>{
