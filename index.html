@@ -121,6 +121,7 @@ details.rules summary{min-height:44px;display:flex;align-items:center;cursor:poi
 .seat .sh{position:absolute;top:-8px;right:-6px;font-size:11px;font-weight:700;background:var(--moon);color:#1a1420;border-radius:99px;padding:1px 6px}
 #tmr{color:var(--moon);font-weight:700;margin-left:8px}
 #vbar[hidden]{display:none}
+@media(max-width:600px){#vbar{width:100%;order:5}#eng{margin-left:0}}
 #vbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #vbar .btn.on{border-color:var(--good);color:var(--good)}
 @media(max-width:860px){#game{grid-template-columns:minmax(0,1fr)}#log{height:50vh}}
@@ -247,7 +248,7 @@ const R={
   wolf:{n:'狼人',t:'wolf',d:'每晚與狼隊友共同擊殺一名玩家，可以自刀，也可以空刀。白天可翻牌自爆：自身出局並直接進入黑夜。'},
   wolfking:{n:'狼王',t:'wolf',d:'狼隊成員。出局時可開槍帶走一名玩家；被毒或自爆則不能開槍。'},
   beauty:{n:'狼美人',t:'wolf',d:'狼隊成員，狼隊不能刀她。每晚魅惑一名玩家，她出局時被魅惑者一同出局（被毒、被騎士決鬥也會生效）；自爆或她是最後一隻狼時不生效。'},
-  mech:{n:'機械狼',t:'wolf',d:'首夜學習一名玩家的技能（主動技能第二夜起可用）。與狼隊互不相認，不參與狼刀；其他狼人全部出局後，每晚可獨自刀人。預言家驗為狼人，通靈師驗為機械狼。學到女巫只有毒藥；學到狼人無技能，但會知道對方是狼。'},
+  mech:{n:'機械狼',t:'wolf',d:'首夜可學習一名玩家的身分技能（也可不學），學到後當晚起在「機械狼環節」使用：通靈師／預言家可查驗、女巫有解藥和毒藥各一瓶、守衛可守人、獵人出局可開槍、村民無效。與狼隊互不見面、互不相認（學到狼人也不會知道對方是狼），平常不能刀人；其他狼全部出局後可在狼人環節刀人，若學到狼人則在機械狼環節再多一刀（雙刀）。預言家驗他是狼人；通靈師驗他會顯示他學到的身分，沒學則顯示機械狼。'},
   seer:{n:'預言家',t:'good',g:1,d:'每晚查驗一名玩家是好人或狼人。'},
   psychic:{n:'通靈師',t:'good',g:1,d:'每晚查驗一名玩家的具體身分（例如：女巫、守衛、機械狼）。'},
   witch:{n:'女巫',t:'good',g:1,d:'一瓶解藥、一瓶毒藥，同一晚不能都用。預設不能自救（可在設定改為首夜可自救）。'},
@@ -293,7 +294,7 @@ function renderCfg(){
 $('#presets').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;PI=+b.dataset.p;const p=PRESETS[PI];CNT={...p.c};$('#edge').value=p.edge;$('#rev').checked=!!p.rev;renderCfg()};
 $('#counts').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=b.dataset.r;CNT[r]=Math.max(0,Math.min(r==='villager'||r==='wolf'?8:2,(CNT[r]||0)+ +b.dataset.d));PI=-1;renderCfg()};
 ['#edge','#rev','#wself','#myrole','#sher'].forEach(s=>$(s).addEventListener('change',renderCfg));
-const RULES=ORDER.map(r=>`<p><b>${R[r].n}</b>　${R[r].d}</p>`).join('')+'<p><b>屠城／屠邊</b>　屠城：狼數 ≥ 好人數即狼勝。屠邊：神職全滅或村民全滅即狼勝。所有狼（含機械狼）出局則好人勝。</p><p><b>警長</b>　第一天先競選：選擇上警或不上警，上警者輪流發言；從上警到開始投票前隨時可按「退水」（發言結束後還有 10 秒），退水者不能投票。警下玩家投票。平票進 PK，再平票警徽流失。警長放逐投票算 1.5 票。第一天白天隨機從一人開始發言；之後由警長選擇發言方向（有死者選死左／死右，平安夜選警左／警右），警長最後發言歸票。警長出局時可移交或撕毀警徽；自爆的警長警徽流失。</p><p><b>夜晚順序</b>　機械狼學技能（首夜）→ 守衛 → 狼人刀人 → 狼美人魅惑 → 女巫 → 預言家／通靈師查驗。天亮後公布死訊，不公布死因。</p><p><b>放逐投票</b>　所有存活玩家同時投票（翻牌白痴不能投），可棄票。最高票出局；平票則平票者 PK 發言，其他人在 PK 者中再投一次，再平票則無人出局。</p><p><b>遺言</b>　只有首夜出局（被刀、被毒等）與白天被投票放逐的玩家有遺言。被開槍帶走、殉情、決鬥出局、之後夜晚死亡都沒有遺言。</p><p><b>自爆</b>　狼人、狼王、狼美人可在白天（含警長競選）翻牌自爆：自身出局並直接進入黑夜，當天發言與投票取消。警長競選中自爆則警徽流失。自爆的狼王不能開槍，自爆的狼美人魅惑不生效。</p><p><b>開槍</b>　獵人、狼王出局時可開槍帶走一人；被毒、殉情、自爆則不能開槍。獵人每晚會私訊得知開槍狀態。</p><p><b>語音</b>　按右上「加入語音」開麥克風。預設只有輪到你發言（含遺言）時麥克風才會開，夜晚全員閉麥；主持人可設定白天自由麥。</p>';
+const RULES=ORDER.map(r=>`<p><b>${R[r].n}</b>　${R[r].d}</p>`).join('')+'<p><b>屠城／屠邊</b>　屠城：狼數 ≥ 好人數即狼勝。屠邊：神職全滅或村民全滅即狼勝。所有狼（含機械狼）出局則好人勝。</p><p><b>警長</b>　第一天先競選：選擇上警或不上警，上警者輪流發言；從上警到開始投票前隨時可按「退水」（發言結束後還有 10 秒），退水者不能投票。警下玩家投票。平票進 PK，再平票警徽流失。警長放逐投票算 1.5 票。第一天白天隨機從一人開始發言；之後由警長選擇發言方向（有死者選死左／死右，平安夜選警左／警右），警長最後發言歸票。警長出局時可移交或撕毀警徽；自爆的警長警徽流失。</p><p><b>夜晚順序</b>　守衛 → 狼人刀人 → 狼美人魅惑 → 機械狼環節（首夜學技能並使用技能）→ 女巫 → 預言家／通靈師查驗 → 獵人確認開槍狀態。天亮後公布死訊，不公布死因。</p><p><b>放逐投票</b>　所有存活玩家同時投票（翻牌白痴不能投），可棄票。最高票出局；平票則平票者 PK 發言，其他人在 PK 者中再投一次，再平票則無人出局。</p><p><b>遺言</b>　只有首夜出局（被刀、被毒等）與白天被投票放逐的玩家有遺言。被開槍帶走、殉情、決鬥出局、之後夜晚死亡都沒有遺言。</p><p><b>自爆</b>　狼人、狼王、狼美人可在白天（含警長競選）翻牌自爆：自身出局並直接進入黑夜，當天發言與投票取消。警長競選中自爆則警徽流失。自爆的狼王不能開槍，自爆的狼美人魅惑不生效。</p><p><b>開槍</b>　獵人、狼王出局時可開槍帶走一人；被毒、殉情、自爆則不能開槍。獵人每晚會私訊得知開槍狀態。</p><p><b>語音</b>　按上方「加入語音」開麥克風（電腦、iPhone、Android 都可以；手機請用 Safari 或 Chrome 開，不要用 LINE 內建瀏覽器，玩的時候不要關螢幕或切到別的 App）。預設只有輪到你發言（含遺言）時麥克風才會開，夜晚全員閉麥；主持人可設定白天自由麥。</p>';
 $('#rules').innerHTML=RULES;$('#rules2').innerHTML=RULES;
 
 
@@ -408,6 +409,7 @@ $('#jn').onclick=()=>{const c=$('#jcode').value.trim().toUpperCase();if(/^[A-Z0-
 $('#lv').onclick=leave;
 $('#cplink').onclick=()=>{const u=location.href.split('#')[0]+'#'+NET.code;navigator.clipboard.writeText(u).then(()=>{$('#cplink').textContent='已複製'},()=>{$('#netmsg').textContent='邀請連結：'+u})};
 $('#myname').onchange=()=>{if(ROOMREF)rr('players/'+PID+'/nm').set(myName())};
+if(/Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent))$('#netmsg').textContent='你正在 LINE／FB 內建瀏覽器，語音麥克風無法使用。請點右上角「…」→ 用 Safari／Chrome 開啟。';
 if(DB&&/^#[A-Z0-9]{4}$/i.test(location.hash))$('#jcode').value=location.hash.slice(1).toUpperCase();
 
 const roomPlayers=()=>Object.entries(PLAYERS).filter(([k,v])=>v&&typeof v.nm==='string'&&typeof v.pk==='string').sort((a,b)=>(a[1].t||0)-(b[1].t||0)).map(([pid,v])=>({pid,...v}));
@@ -451,7 +453,7 @@ function sync(){if(dirty)return;dirty=true;queueMicrotask(()=>{dirty=false;if(GI
 function push(p){sync();if(ROOMREF&&NET.host&&p.pid&&p.ctl===p.pid)sendPriv(p)}
 function buildPub(){return{g:GID,ph:PH,spk:SPK,over:over||'',n:LOG.length,cfg:cfgShort,vm:VM,votes:VOTES,eq:ELECT?[...ELECT.cands].filter(x=>!ELECT.quit.has(x)):[],bk:BOOMOK&&!INTERRUPT?1:0,seats:P.map(p=>[p.seat,p.name,p.alive?1:0,p.pid?1:0,(p.revealed||over)?p.role:'',p.idiot?1:0,over&&p.learned||'',p.sheriff?1:0])}}
 function record(t,rows,abst,res){VOTES.push({t,r:rows.map(([s,v,sc])=>[+s,v,sc]),a:abst,res});sync()}
-function knownMap(p){const k={};if(isPack(p))P.forEach(x=>{if(isPack(x)&&x!==p)k[x.seat]=x.role});if(p.role==='mech'&&p.knownMate)k[p.knownMate]=S(p.knownMate).role;return k}
+function knownMap(p){const k={};if(isPack(p))P.forEach(x=>{if(isPack(x)&&x!==p)k[x.seat]=x.role});return k}
 function buildPriv(p){
   return{g:GID,seat:p.seat,role:p.role,learned:p.learned||'',known:knownMap(p),god:!p.alive||!!over,roles:!p.alive?P.map(x=>[x.role,x.learned||'']):null,
     ask:p.ask?{id:p.ask.id,kind:p.ask.kind,title:p.ask.title,sub:p.ask.sub||'',valid:p.ask.valid||[],btns:p.ask.btns||[],sec:p.ask.sec||0,gest:p.ask.gest||''}:null,gun:p.gun===undefined?'':p.gun?'ok':'no',notes:p.notes.slice(-14)};
@@ -529,38 +531,85 @@ async function aiSpeak(p,mode){
 }
 
 /* ================= 夜晚 ================= */
+const psyView=t=>t.role==='mech'?(t.learnedRole?R[t.learnedRole].n:'機械狼'):R[t.role].n;
+async function pickProtect(p,kind){
+  const key=kind==='guard'?'guardLast':'docLast',last=G[key][p.seat]||0,valid=seats(alive().filter(x=>x.seat!==last));
+  const nm=kind==='guard'?'守衛':'醫生',me=p.role==='mech'?`機械狼（${nm}技能）`:nm;
+  const t=await decide(p,{kind:'pick',title:`${me}：選擇今晚${kind==='guard'?'守護':'救'}的玩家`,sub:last?`不能連續選 ${last}號。`:'可以選自己。',valid,btns:kind==='guard'?[['空守',0]]:[]},()=>{
+    if(p.role==='mech')return last!==p.seat?p.seat:0;
+    const cl=alive().filter(x=>(x.claim==='seer'||x.claim==='psychic')&&x.seat!==last&&x!==p);
+    if(kind==='doctor')return valid.includes(p.seat)&&Math.random()<.3?p.seat:rnd(valid);
+    return day===1?(Math.random()<.5?0:rnd(valid)):cl.length&&Math.random()<.6?cl[0].seat:rnd(valid)});
+  G[key][p.seat]=t;
+  note(p,t?`你${kind==='guard'?'守護':'救'}了 ${t}號。`:'你今晚空守。');
+  return t;
+}
+async function doCheck(s,sk){
+  s.checks=s.checks||{};
+  const valid=seats(others(s).filter(x=>!s.checks[x.seat]));if(!valid.length)return;
+  const t=await decide(s,{kind:'pick',title:`${s.role==='mech'?'機械狼（'+R[sk].n+'技能）':R[sk].n}：選擇今晚查驗的玩家`,sub:sk==='psychic'?'會看到具體身分。':'會看到好人或狼人。',valid},()=>valid.includes(s.lastSus)&&Math.random()<.5?s.lastSus:rnd(valid));
+  const r=sk==='psychic'?psyView(S(t)):(isWolf(S(t))?'狼人':'好人');s.checks[t]=r;
+  note(s,`查驗 ${t}號：${r}。`);
+}
+async function witchAct(w,ctx,isMech){
+  const st=isMech?{s:'mSave',p:'mPoison'}:{s:'save',p:'poison'},who=isMech?'機械狼（女巫技能）':'女巫';
+  const vic=ctx.kills.filter(Boolean);let saved=0;
+  if(G[st.s]&&vic.length){
+    const can=vic.filter(v=>v!==w.seat||(!isMech&&WSELF&&day===1));
+    if(vic.includes(w.seat)&&!can.includes(w.seat))note(w,'今晚你自己被刀，你不能自救。');
+    if(can.length){
+      saved=await decide(w,{kind:'pick',title:`${who}：今晚被刀的是 ${vic.join('、')}號，要使用解藥嗎？`,sub:can.length>1?'點選要救的人，或不救。':'',valid:can.length>1?can:[],btns:can.length>1?[['不救',0]]:[['使用解藥',can[0]],['不救',0]]},()=>{
+        if(isMech)return w.knownMate&&can.includes(w.knownMate)?w.knownMate:0;
+        return Math.random()<(day===1?.85:.4)?rnd(can):0});
+      note(w,`今晚被刀：${vic.join('、')}號，你${saved?`救了 ${saved}號`:'沒有救'}。`);
+      if(saved){ctx.saves.add(saved);G[st.s]=0}
+    }
+  }else if(G[st.s]&&!vic.length)note(w,'今晚沒有人被刀。');
+  if(G[st.p]&&!saved){
+    const t=await decide(w,{kind:'pick',title:`${who}：要使用毒藥嗎？點選目標或不用`,valid:seats(others(w)),btns:[['不用毒',0]]},()=>{
+      if(isMech){if(day<2||Math.random()>=.3)return 0;const c=others(w).filter(x=>x.claim&&x.seat!==w.knownMate);return c.length?rnd(c).seat:0}
+      return day>=2&&Math.random()<.3?validSus(w,w.lastSus):0});
+    if(t){ctx.poison.push(t);G[st.p]=0;note(w,`你毒了 ${t}號。`)}
+  }
+}
+async function mechPhase(ctx){
+  const m=P.find(p=>p.role==='mech'&&p.alive);if(!m)return;
+  setPhase(`第 ${day} 夜`,'機械狼行動',1);
+  if(day===1){
+    const t=await decide(m,{kind:'pick',title:'機械狼：選擇要學習技能的玩家（也可以不學）',sub:'學到的技能今晚就能用。沒學的話，通靈師會驗出你是機械狼。',valid:seats(others(m)),btns:[['不學習',0]]},()=>Math.random()<.12?0:rnd(others(m)).seat);
+    if(t){
+      const r=S(t).role,pk=PACK.includes(r);
+      m.learnedRole=r;m.learned=pk?'wolf':r==='knight'?'villager':r;
+      note(m,`你學習了 ${t}號 的技能：${R[r].n}。${pk?'其他狼都出局後，你每晚有兩刀（你仍然不知道誰是狼）。':r==='knight'||r==='villager'?'這個技能沒有效果。':r==='hunter'?'你出局時可以開槍（被毒除外）。':r==='idiot'?'被放逐時可翻牌免死一次。':''}`);
+    }else note(m,'你選擇不學習任何技能。');
+    await wait(300);
+  }
+  const L=m.learned;
+  if(L==='psychic'||L==='seer')await doCheck(m,L);
+  else if(L==='witch')await witchAct(m,ctx,true);
+  else if(L==='guard'||L==='doctor'){const t=await pickProtect(m,L);if(t)ctx.prot.add(t)}
+  else if(L==='wolf'&&!P.some(x=>x.alive&&isPack(x))){
+    const t=await decide(m,{kind:'pick',title:'機械狼：你的第二刀，選擇擊殺的玩家',sub:'其他狼都出局了，你在機械狼環節可以再刀一人。',valid:seats(alive().filter(x=>x!==m)),btns:[['不刀',0]]},()=>{const c=others(m).filter(x=>x.seat!==m.knownMate);const cl=c.filter(x=>x.claim);return c.length?(cl.length?rnd(cl):rnd(c)).seat:0});
+    if(t){ctx.kills.push(t);note(m,`你的第二刀擊殺 ${t}號。`)}
+  }
+  await wait(300);
+}
 async function night(){
   setPhase(`第 ${day} 夜`,'天黑請閉眼',1);logp(`第 ${day} 夜`,'hd');
   await wait(600);
+  const ctx={kills:[],prot:new Set(),saves:new Set(),poison:[]};
+  for(const g of P.filter(p=>p.alive&&p.role==='guard')){setPhase(`第 ${day} 夜`,'守衛行動',1);const t=await pickProtect(g,'guard');if(t)ctx.prot.add(t)}
+  for(const d of P.filter(p=>p.alive&&p.role==='doctor')){const t=await pickProtect(d,'doctor');if(t)ctx.prot.add(t)}
   const mech=P.find(p=>p.role==='mech'&&p.alive);
-  if(day===1&&mech){
-    const t=await decide(mech,{kind:'pick',title:'機械狼：選擇要學習技能的玩家',sub:'主動技能第二夜起可用。',valid:seats(others(mech))},()=>rnd(others(mech)).seat);
-    const r=S(t).role,pk=PACK.includes(r);mech.learned=pk||r==='knight'?'villager':r;if(pk)mech.knownMate=t;
-    note(mech,`你學習了 ${t}號 的技能：${R[r].n}${pk?'（無技能，但你知道他是狼隊友）':r==='knight'?'（騎士技能無法學習）':''}。`);
-    await wait(400);
-  }
-  const prot=new Set();
-  for(const g of P.filter(p=>has(p,'guard'))){
-    const last=G.guardLast[g.seat]||0,valid=seats(alive().filter(x=>x.seat!==last));
-    const t=await decide(g,{kind:'pick',title:`${g.role==='mech'?'機械狼（守衛技能）':'守衛'}：選擇今晚守護的玩家`,sub:last?`不能連續守 ${last}號。`:'可以守自己。',valid,btns:[['空守',0]]},()=>{
-      const cl=alive().filter(x=>(x.claim==='seer'||x.claim==='psychic')&&x.seat!==last&&x!==g);
-      return g.role==='mech'?(last!==g.seat?g.seat:0):day===1?(Math.random()<.5?0:rnd(valid)):cl.length&&Math.random()<.6?cl[0].seat:rnd(valid)});
-    G.guardLast[g.seat]=t;if(t)prot.add(t);
-    note(g,t?`你守護了 ${t}號。`:'你今晚空守。');
-  }
-  for(const d of P.filter(p=>has(p,'doctor'))){
-    const last=G.docLast[d.seat]||0,valid=seats(alive().filter(x=>x.seat!==last));
-    const t=await decide(d,{kind:'pick',title:'醫生：選擇今晚要救的玩家',sub:last?`不能連續救 ${last}號。`:'',valid},()=>valid.includes(d.seat)&&Math.random()<.3?d.seat:rnd(valid));
-    G.docLast[d.seat]=t;prot.add(t);note(d,`你救了 ${t}號。`);
-  }
-  const wolves=P.filter(p=>p.alive&&isPack(p)),killers=wolves.length?wolves:mech&&mech.alive?[mech]:[];
-  let kill=0;
+  const wolves=P.filter(p=>p.alive&&isPack(p)),killers=wolves.length?wolves:mech?[mech]:[];
   if(killers.length){
+    setPhase(`第 ${day} 夜`,'狼人行動',1);
     const ks=new Set(seats(killers));
-    kill=await decideAny(killers,{kind:'pick',title:killers.length>1?'狼人：選擇今晚擊殺的玩家（任一狼人決定即可，可自刀）':'今晚擊殺誰？（可自刀）',sub:(killers.length>1?`狼隊：${seats(killers).join('、')}號。`:'')+(P.some(x=>x.role==='beauty'&&x.alive)?'狼美人不能被刀。':''),valid:seats(alive().filter(x=>x.role!=='beauty')),btns:[['空刀',0]]},()=>{
-      const cand=alive().filter(x=>!ks.has(x.seat)&&!(isPack(killers[0])&&isPack(x))&&x.role!=='beauty');
-      const cl=cand.filter(x=>x.claim);return(cl.length&&Math.random()<.7?rnd(cl):rnd(cand)).seat});
-    note(killers,kill?`狼隊擊殺 ${kill}號。`:'狼隊今晚空刀。');await wait(400);
+    const kill=await decideAny(killers,{kind:'pick',title:killers.length>1?'狼人：選擇今晚擊殺的玩家（任一狼人決定即可，可自刀）':'今晚擊殺誰？（可自刀）',sub:(killers.length>1?`狼隊：${seats(killers).join('、')}號。`:'')+(P.some(x=>x.role==='beauty'&&x.alive)?'狼美人不能被刀。':''),valid:seats(alive().filter(x=>x.role!=='beauty')),btns:[['空刀',0]]},()=>{
+      const cand=alive().filter(x=>!ks.has(x.seat)&&!(isPack(killers[0])&&isPack(x))&&x.role!=='beauty'&&!(killers[0].role==='mech'&&x.seat===killers[0].knownMate));
+      const cl=cand.filter(x=>x.claim);return cand.length?(cl.length&&Math.random()<.7?rnd(cl):rnd(cand)).seat:0});
+    if(kill)ctx.kills.push(kill);
+    note(killers,kill?`${killers[0].role==='mech'?'你':'狼隊'}擊殺 ${kill}號。`:'今晚空刀。');await wait(400);
   }
   G.charm=0;
   const bea=P.find(p=>p.alive&&p.role==='beauty');
@@ -568,41 +617,20 @@ async function night(){
     const t=await decide(bea,{kind:'pick',title:'狼美人：選擇今晚魅惑的玩家',sub:'你出局時，被魅惑者會一同出局。',valid:seats(others(bea))},()=>{const c=others(bea).filter(x=>!isPack(x));const cl=c.filter(x=>x.claim);return(cl.length&&Math.random()<.6?rnd(cl):rnd(c)).seat});
     G.charm=t;note(bea,`你魅惑了 ${t}號。`);
   }
-  let save=0;const poison=[];
+  await mechPhase(ctx);
   const witch=P.find(p=>p.alive&&p.role==='witch');
-  if(witch){
-    if(G.save&&kill){
-      const canSelf=kill!==witch.seat||(WSELF&&day===1);let s=0;
-      if(!canSelf)note(witch,`今晚 ${kill}號（你自己）被刀，你不能自救。`);
-      else{s=await decide(witch,{kind:'pick',title:`女巫：今晚 ${kill}號 被刀，要使用解藥嗎？`,valid:[],btns:[['使用解藥',1],['不救',0]]},()=>Math.random()<(day===1?.85:.4)?1:0);
-        note(witch,`今晚 ${kill}號 被刀，你${s?'使用了解藥':'沒有救'}。`)}
-      if(s){save=kill;G.save=0}
-    }else if(G.save&&!kill)note(witch,'今晚沒有人被刀（狼隊空刀）。');
-    if(G.poison&&!save){
-      const t=await decide(witch,{kind:'pick',title:'女巫：要使用毒藥嗎？點選目標或不用',valid:seats(others(witch)),btns:[['不用毒',0]]},()=>day>=2&&Math.random()<.3?validSus(witch,witch.lastSus):0);
-      if(t){poison.push(t);G.poison=0;note(witch,`你毒了 ${t}號。`)}
-    }
-  }
-  if(mech&&has(mech,'witch')&&G.mechPoison){
-    const t=await decide(mech,{kind:'pick',title:'機械狼（女巫技能）：要使用毒藥嗎？',valid:seats(others(mech)),btns:[['不用毒',0]]},()=>{if(Math.random()>=.25)return 0;const c=others(mech).filter(x=>x.claim);return(c.length?rnd(c):rnd(others(mech))).seat});
-    if(t){poison.push(t);G.mechPoison=0;note(mech,`你毒了 ${t}號。`)}
-  }
+  if(witch){setPhase(`第 ${day} 夜`,'女巫行動',1);await witchAct(witch,ctx,false)}
+  for(const sk of ['seer','psychic'])for(const s of P.filter(p=>p.alive&&p.role===sk)){setPhase(`第 ${day} 夜`,`${R[sk].n}行動`,1);await doCheck(s,sk)}
   for(const h of P.filter(p=>p.alive&&(p.role==='hunter'||(p.role==='mech'&&p.learned==='hunter')))){
-    const ok=!poison.includes(h.seat);h.gun=ok;
+    const ok=!ctx.poison.includes(h.seat);h.gun=ok;
     note(h,ok?'開槍狀態：可以開槍。':'開槍狀態：不能開槍（你被毒了）。');
     await decide(h,{kind:'pick',title:'獵人請睜眼：這是你今晚的開槍狀態',sub:ok?'今晚若出局，你可以開槍。':'你今晚被毒，出局後不能開槍。',valid:[],btns:[['知道了',1]],gest:ok?'ok':'no',sec:15,dflt:1},()=>1);
   }
-  for(const sk of ['seer','psychic'])for(const s of P.filter(p=>has(p,sk))){
-    s.checks=s.checks||{};
-    const valid=seats(others(s).filter(x=>!s.checks[x.seat]));if(!valid.length)continue;
-    const t=await decide(s,{kind:'pick',title:`${s.role==='mech'?'機械狼（'+R[sk].n+'技能）':R[sk].n}：選擇今晚查驗的玩家`,sub:sk==='psychic'?'會看到具體身分。':'會看到好人或狼人。',valid},()=>valid.includes(s.lastSus)&&Math.random()<.5?s.lastSus:rnd(valid));
-    const r=sk==='psychic'?R[S(t).role].n:(isWolf(S(t))?'狼人':'好人');s.checks[t]=r;
-    note(s,`查驗 ${t}號：${r}。`);
-  }
+  setPhase(`第 ${day} 夜`,'天黑請閉眼',1);
   await wait(500);
   const dead=new Map();
-  if(kill){const g=prot.has(kill),v=save===kill;if(g===v)dead.set(kill,'knife')}
-  poison.forEach(t=>dead.set(t,'poison'));
+  for(const k of new Set(ctx.kills)){const g=ctx.prot.has(k),v=ctx.saves.has(k);if(g===v)dead.set(k,'knife')}
+  ctx.poison.forEach(t=>dead.set(t,'poison'));
   if(bea&&dead.has(bea.seat)&&G.charm&&!dead.has(G.charm)&&alive().some(x=>isWolf(x)&&!dead.has(x.seat)))dead.set(G.charm,'charm');
   return dead;
 }
@@ -851,7 +879,7 @@ async function start(){
   const names=shuffle(NAMES.filter(x=>!humans.some(h=>h.name===x)));
   P=roles.map((r,i)=>{const h=humans[i];return{seat:i+1,role:r,alive:true,ctl:h?h.ctl:'ai',pid:h?h.pid:'',name:h?h.name:'電腦'+names[i%names.length],notes:[],claim:null,accuse:0,lastSus:0,revealed:false,idiot:false,learned:null,ask:null,sheriff:false}});
   ME=spect?null:P[0];
-  day=0;LOG=[];over=null;SPK=0;G={guardLast:{},docLast:{},save:1,poison:1,mechPoison:1};LASTPRIV.clear();LDIRTY.clear();
+  day=0;LOG=[];over=null;SPK=0;G={guardLast:{},docLast:{},save:1,poison:1,mSave:1,mPoison:1};LASTPRIV.clear();LDIRTY.clear();
   P.forEach(p=>{p.notes.push(`你的身分是「${R[p.role].n}」。`);if(isPack(p))p.notes.push(`狼隊友：${P.filter(x=>isPack(x)&&x!==p).map(x=>x.seat+'號'+R[x.role].n).join('、')||'無'}`)});
   if(ROOMREF)await ROOMREF.update({log:null,priv:null,act:null,pub:buildPub()});
   showGame();resetLogDom();curAsk=null;
@@ -974,11 +1002,19 @@ async function submit(id,val){
 /* ================= 語音（WebRTC，Firebase 傳信令） ================= */
 let VOICE=null,VIDS=new Set();
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
+const INAPP=/Line\/|FBAN|FBAV|Instagram|MicroMessenger|; wv\)/i.test(navigator.userAgent);
+function needTap(){if(!VOICE)return;VOICE.tap=true;vstat()}
+function resumeAudio(){if(!VOICE)return;let any=false;VOICE.els.forEach(a=>{if(a.paused){any=true;a.play().then(()=>{VOICE.tap=false;vstat()}).catch(()=>{})}});if(!any&&VOICE.tap){VOICE.tap=false;vstat()}}
+document.addEventListener('click',resumeAudio,true);document.addEventListener('touchend',resumeAudio,true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&VOICE){resumeAudio();if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}});
 async function voiceJoin(){
   if(!ROOMREF||VOICE)return;
+  if(INAPP){$('#vstat').textContent='LINE／FB 內建瀏覽器不能用麥克風，請點右上角「…」改用 Safari 或 Chrome 開啟。';return}
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('#vstat').textContent='這個瀏覽器不支援麥克風，請用最新版 Safari 或 Chrome。';return}
   let stream;
   try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
-  catch(e){$('#vstat').textContent='無法使用麥克風：請允許瀏覽器存取麥克風';return}
+  catch(e){$('#vstat').textContent=e&&e.name==='NotAllowedError'?'麥克風被拒絕了：到瀏覽器（或手機設定 → Safari／Chrome）允許麥克風後再按一次。':e&&e.name==='NotFoundError'?'找不到麥克風裝置。':'無法使用麥克風：'+(e&&e.name||'未知錯誤');return}
+  if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});
   VOICE={stream,pcs:new Map(),els:new Map(),mute:false,offs:[]};
   const me=rr('voice/'+PID);me.set(true);me.onDisconnect().remove();
   const vref=rr('voice'),vf=s=>voicePeers(Object.keys(s.val()||{}));vref.on('value',vf);
@@ -1008,7 +1044,7 @@ function makePc(pid,init){
   VOICE.pcs.set(pid,pc);
   VOICE.stream.getTracks().forEach(t=>pc.addTrack(t,VOICE.stream));
   pc.onicecandidate=e=>{if(e.candidate)sendSig(pid,{type:'cand',c:JSON.stringify(e.candidate)})};
-  pc.ontrack=e=>{let a=VOICE.els.get(pid);if(!a){a=document.createElement('audio');a.autoplay=true;a.playsInline=true;document.body.append(a);VOICE.els.set(pid,a)}a.srcObject=e.streams[0];a.play().catch(()=>{})};
+  pc.ontrack=e=>{let a=VOICE.els.get(pid);if(!a){a=document.createElement('audio');a.autoplay=true;a.setAttribute('playsinline','');a.playsInline=true;document.body.append(a);VOICE.els.set(pid,a)}a.srcObject=e.streams[0];a.play().catch(()=>needTap())};
   pc.onconnectionstatechange=()=>{vstat();if(pc.connectionState==='failed')closePc(pid,true)};
   if(init)pc.createOffer().then(o=>pc.setLocalDescription(o)).then(()=>sendSig(pid,{type:'offer',sdp:pc.localDescription.sdp})).catch(()=>{});
   return pc;
@@ -1060,7 +1096,7 @@ const GIDNOW=()=>(!ROOMREF||NET.host)?(GID&&!LOBBY):!!CPUB;
 function vstat(){
   if(!VOICE)return;
   const n=[...VOICE.pcs.values()].filter(pc=>pc.connectionState==='connected').length;
-  $('#vstat').textContent=`語音連線 ${n} 人｜你的麥：${MICON?'開':'關'}（${VOICE.why||''}）`;
+  $('#vstat').textContent=`語音連線 ${n} 人｜你的麥：${MICON?'開':'關'}（${VOICE.why||''}）${VOICE.tap?'｜聽不到聲音？點一下畫面任何地方':''}`;
 }
 $('#vjoin').onclick=()=>{if(VOICE)voiceLeave();else voiceJoin()};
 $('#vmute').onclick=()=>{if(!VOICE)return;VOICE.mute=!VOICE.mute;$('#vmute').textContent=VOICE.mute?'取消靜音':'靜音';$('#vmute').classList.toggle('on',VOICE.mute);micGate(view())};
