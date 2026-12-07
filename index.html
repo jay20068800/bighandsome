@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>月夜狼人殺</title>
+<title>微醺狼人殺</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <script>
@@ -23,10 +23,15 @@ window.FIREBASE_CONFIG = {
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
-:root{--bg:#141019;--panel:#1e1826;--panel2:#272031;--ink:#efe7d6;--mute:#a79eb0;--line:#352c40;--red:#d2404a;--moon:#e8dcb0;--good:#7cc7a0}
+:root{--bg:#160b10;--panel:#1f1220d9;--panel2:#2e1a2cee;--ink:#f6e9dc;--mute:#b79fa8;--line:#472838;--red:#e0475b;--moon:#f3c98b;--good:#8fd3a8}
 *{box-sizing:border-box;min-width:0}
+#bg{position:fixed;inset:0;z-index:-1;transition:filter 1.2s}
+#bg svg{width:100%;height:100%;display:block}
+body.day #bg{filter:brightness(1.35) saturate(1.1) hue-rotate(-12deg)}
+.card,#log,#act,#mine{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+header{background:#0b0a1a99;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 html{color-scheme:dark}
-body{margin:0;background:radial-gradient(ellipse at 30% -10%,#2a2040 0,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:#0c0b1c;color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Noto Serif TC",serif;line-height:1.1;margin:0;text-wrap:balance}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--moon);outline-offset:2px}
@@ -67,16 +72,21 @@ details.rules summary{min-height:44px;display:flex;align-items:center;cursor:poi
 #game{display:none;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;padding:20px max(3vw,14px);max-width:1340px;margin:auto}
 #game.on{display:grid}
 #ring{position:relative;width:100%;max-width:600px;aspect-ratio:1;margin:auto}
-#core{position:absolute;left:50%;top:50%;width:44%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 50% 40%,#2c2340,#18121f 70%);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8%}
+#core{position:absolute;left:50%;top:50%;width:44%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 50% 35%,#4a2030,#1c0d14 72%);box-shadow:0 0 60px #f3c98b22,inset 0 0 30px #00000088;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8%}
 #core svg{width:36%;height:auto;margin-bottom:4px}
 #core h2{font-size:clamp(17px,3.2vw,26px)}
 #core p{margin:2px 0 0;font-size:clamp(12px,2vw,14px);color:var(--mute)}
 #seats{position:absolute;inset:0}
 .seat{position:absolute;transform:translate(-50%,-50%);width:clamp(58px,16%,96px);aspect-ratio:1;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;cursor:default;transition:box-shadow .2s,border-color .2s}
-.seat b{font-family:"Noto Serif TC",serif;font-size:clamp(17px,3.4vw,24px);line-height:1}
+.seat b{position:absolute;top:-6px;left:-6px;min-width:24px;height:24px;padding:0 5px;display:grid;place-items:center;border-radius:99px;background:var(--panel2);border:1px solid var(--line);font-family:"Noto Serif TC",serif;font-size:14px;line-height:1}
+.seat .av{width:56%;aspect-ratio:1;display:block;position:relative}
+.seat .av svg{width:100%;height:100%;display:block}
+.seat .av.gs{opacity:.8}
+.seat .av.gs::after{content:'猜';position:absolute;right:-6px;bottom:-4px;font-size:10px;font-weight:700;background:var(--moon);color:#2a1020;border-radius:99px;padding:0 4px}
+.seat .av.gs svg{outline:2px dashed var(--moon);outline-offset:1px;border-radius:50%}
 .seat .nm{font-size:clamp(11px,1.8vw,13px);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .seat .nm.hu{color:var(--moon)}
-.seat .rl{font-size:11px;padding:0 6px;border-radius:99px;background:#3a4a3f;color:#d6f5e2;white-space:nowrap;max-width:110%;overflow:hidden;text-overflow:ellipsis}
+.seat .rl{font-size:11px;font-weight:700;line-height:1.35;margin-top:1px;padding:0 6px;border-radius:99px;background:#3a4a3f;color:#d6f5e2;white-space:nowrap;max-width:110%;overflow:hidden;text-overflow:ellipsis}
 .seat.w .rl{background:#5a2129;color:#ffd0d4}
 .seat .st{font-size:11px;color:var(--red);font-weight:700}
 .seat.me{border-color:var(--moon)}
@@ -110,16 +120,55 @@ details.rules summary{min-height:44px;display:flex;align-items:center;cursor:poi
 .vr .res{color:#ffd9a8}
 .seat .sh{position:absolute;top:-8px;right:-6px;font-size:11px;font-weight:700;background:var(--moon);color:#1a1420;border-radius:99px;padding:1px 6px}
 #tmr{color:var(--moon);font-weight:700;margin-left:8px}
+#vbar[hidden]{display:none}
 #vbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #vbar .btn.on{border-color:var(--good);color:var(--good)}
 @media(max-width:860px){#game{grid-template-columns:minmax(0,1fr)}#log{height:50vh}}
-@media(max-width:600px){.seat .rl{font-size:10px;padding:0 4px}}
+@media(max-width:600px){.seat .rl{font-size:9px;padding:0 3px}.seat .nm{font-size:10px}}
+header h1 .by{font-family:"Noto Sans TC",sans-serif;font-size:13px;font-weight:400;color:var(--mute);margin-left:10px;letter-spacing:0}
+#gmenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92%,420px);background:var(--panel);border:1px solid var(--moon);border-radius:14px;padding:12px;z-index:5;box-shadow:0 20px 60px #000a}
+#gmenu h4{margin:0 0 8px;font-size:15px}
+#gmenu .gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
+#gmenu .gg button{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px 2px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}
+#gmenu .gg button svg{width:36px;height:36px}
+.gest{display:flex;align-items:center;gap:12px;margin:6px 0 10px}
+.gest svg{width:72px;height:72px}
+.gun{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:14px;padding:4px 10px;border-radius:99px;border:1px solid var(--line)}
+.gun svg{width:26px;height:26px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="bg" aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+<defs>
+<linearGradient id="bgsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0d2a"/><stop offset=".55" stop-color="#2a1740"/><stop offset="1" stop-color="#4b1f33"/></linearGradient>
+<radialGradient id="moonglow"><stop offset="0" stop-color="#fff3c9" stop-opacity=".55"/><stop offset="1" stop-color="#fff3c9" stop-opacity="0"/></radialGradient>
+<linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9a2d8" stop-opacity="0"/><stop offset="1" stop-color="#b9a2d8" stop-opacity=".18"/></linearGradient>
+<symbol id="pine" viewBox="0 0 40 100"><path d="M20 0 L34 30 L27 30 L38 55 L29 55 L40 82 L23 82 V100 H17 V82 H0 L11 55 H2 L13 30 H6Z"/></symbol>
+<symbol id="house" viewBox="0 0 100 90"><path d="M8 40 L50 6 L92 40 V90 H8Z"/><rect x="68" y="12" width="9" height="20"/></symbol>
+</defs>
+<rect width="1600" height="900" fill="url(#bgsky)"/>
+<g fill="#fff8e1">
+<circle cx="120" cy="80" r="1.6"/><circle cx="260" cy="150" r="1.2"/><circle cx="410" cy="60" r="1.8"/><circle cx="530" cy="190" r="1"/><circle cx="690" cy="110" r="1.4"/><circle cx="820" cy="40" r="1.2"/><circle cx="930" cy="170" r="1.6"/><circle cx="1050" cy="90" r="1"/><circle cx="1480" cy="210" r="1.4"/><circle cx="1540" cy="70" r="1.8"/><circle cx="60" cy="240" r="1"/><circle cx="350" cy="260" r="1.2"/><circle cx="760" cy="250" r="1"/><circle cx="1000" cy="280" r="1.3"/><circle cx="1400" cy="320" r="1"/><circle cx="180" cy="330" r="1.2"/>
+</g>
+<circle cx="1250" cy="170" r="260" fill="url(#moonglow)"/>
+<circle cx="1250" cy="170" r="92" fill="#f6ecd0"/>
+<circle cx="1222" cy="150" r="16" fill="#e5d7b0"/><circle cx="1280" cy="200" r="11" fill="#e5d7b0"/><circle cx="1270" cy="130" r="7" fill="#e5d7b0"/>
+<path d="M0 640 Q220 520 440 600 T900 580 T1300 560 T1600 600 V900 H0Z" fill="#2a1630"/>
+<g fill="#1c0f22"><use href="#pine" x="40" y="520" width="60" height="150"/><use href="#pine" x="110" y="560" width="48" height="120"/><use href="#pine" x="1380" y="500" width="70" height="170"/><use href="#pine" x="1460" y="540" width="56" height="140"/><use href="#pine" x="1530" y="520" width="60" height="150"/><use href="#pine" x="720" y="560" width="44" height="110"/></g>
+<path d="M0 720 Q300 640 600 700 T1200 690 T1600 700 V900 H0Z" fill="#170b1a"/>
+<g fill="#120814">
+<use href="#house" x="230" y="610" width="150" height="135"/><use href="#house" x="420" y="640" width="120" height="108"/><use href="#house" x="980" y="620" width="160" height="144"/><use href="#house" x="1180" y="650" width="120" height="108"/>
+</g>
+<g fill="#ffc46b" opacity=".9">
+<rect x="275" y="680" width="18" height="22" rx="2"/><rect x="320" y="680" width="18" height="22" rx="2"/><rect x="455" y="700" width="16" height="18" rx="2"/><rect x="1030" y="690" width="20" height="24" rx="2"/><rect x="1085" y="690" width="20" height="24" rx="2"/><rect x="1225" y="705" width="16" height="18" rx="2"/>
+</g>
+<g fill="#0c0510"><use href="#pine" x="560" y="640" width="70" height="190"/><use href="#pine" x="840" y="660" width="60" height="170"/><use href="#pine" x="-10" y="660" width="80" height="220"/><use href="#pine" x="1520" y="650" width="90" height="230"/></g>
+<rect y="600" width="1600" height="300" fill="url(#mist)"/>
+<path d="M0 820 Q400 780 800 810 T1600 800 V900 H0Z" fill="#0a0408"/>
+</svg></div>
 <header>
-  <h1>月夜<em>狼人殺</em></h1>
+  <h1>微醺<em>狼人殺</em><small class="by">by 叫我大帥哥</small></h1>
   <span id="eng">連線準備中…</span>
   <span id="vbar" hidden><button class="btn" id="vjoin">加入語音</button> <button class="btn" id="vmute" hidden>靜音</button> <span id="vstat" class="mute" style="font-size:13px"></span></span>
   <button class="btn" id="home" hidden>回大廳</button>
@@ -247,6 +296,40 @@ $('#counts').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const
 const RULES=ORDER.map(r=>`<p><b>${R[r].n}</b>　${R[r].d}</p>`).join('')+'<p><b>屠城／屠邊</b>　屠城：狼數 ≥ 好人數即狼勝。屠邊：神職全滅或村民全滅即狼勝。所有狼（含機械狼）出局則好人勝。</p><p><b>警長</b>　第一天先競選：選擇上警或不上警，上警者輪流發言、可退水，警下玩家投票（退水者不能投）。平票進 PK，再平票警徽流失。警長放逐投票算 1.5 票。第一天白天隨機從一人開始發言；之後由警長選擇發言方向（有死者選死左／死右，平安夜選警左／警右），警長最後發言歸票。警長出局時可移交或撕毀警徽；自爆的警長警徽流失。</p><p><b>夜晚順序</b>　機械狼學技能（首夜）→ 守衛 → 狼人刀人 → 狼美人魅惑 → 女巫 → 預言家／通靈師查驗。天亮後公布死訊，不公布死因。</p><p><b>放逐投票</b>　所有存活玩家同時投票（翻牌白痴不能投），可棄票。最高票出局；平票則平票者 PK 發言，其他人在 PK 者中再投一次，再平票則無人出局。</p><p><b>遺言</b>　只有首夜出局（被刀、被毒等）與白天被投票放逐的玩家有遺言。被開槍帶走、殉情、決鬥出局、之後夜晚死亡都沒有遺言。</p><p><b>自爆</b>　狼人、狼王、狼美人可在白天（含警長競選）翻牌自爆：自身出局並直接進入黑夜，當天發言與投票取消。警長競選中自爆則警徽流失。自爆的狼王不能開槍，自爆的狼美人魅惑不生效。</p><p><b>開槍</b>　獵人、狼王出局時可開槍帶走一人；被毒、殉情、自爆則不能開槍。獵人每晚會私訊得知開槍狀態。</p><p><b>語音</b>　按右上「加入語音」開麥克風。預設只有輪到你發言（含遺言）時麥克風才會開，夜晚全員閉麥；主持人可設定白天自由麥。</p>';
 $('#rules').innerHTML=RULES;$('#rules2').innerHTML=RULES;
 
+
+/* ================= 職業頭像（原創 SVG） ================= */
+const WOLFHEAD=(fur,eye)=>`<path d="M11 9 L19 19 L13 21Z M37 9 L29 19 L35 21Z" fill="${fur}"/><path d="M12 16 L18 22 L30 22 L36 16 L35 30 L28 39 L20 39 L13 30Z" fill="${fur}"/><path d="M19 31 L24 39 L29 31 Q24 33 19 31Z" fill="#00000033"/><ellipse cx="19.5" cy="27" rx="2.2" ry="1.6" fill="${eye}"/><ellipse cx="28.5" cy="27" rx="2.2" ry="1.6" fill="${eye}"/><circle cx="24" cy="35" r="1.8" fill="#1a0d12"/>`;
+const AVS={
+  unknown:['#3b2a33','<circle cx="24" cy="19" r="7" fill="#7d6672"/><path d="M11 42 Q24 26 37 42Z" fill="#7d6672"/><text x="24" y="23" text-anchor="middle" font-size="10" font-weight="700" fill="#2b1d24">?</text>'],
+  villager:['#4f6b3f','<path d="M11 43 Q24 28 37 43Z" fill="#9cc477"/><circle cx="24" cy="22" r="7" fill="#f1d2b0"/><ellipse cx="24" cy="16" rx="12" ry="3" fill="#e5c36d"/><path d="M18 16 Q24 6 30 16Z" fill="#e5c36d"/><path d="M18 14 h12" stroke="#b5452f" stroke-width="2"/>'],
+  wolf:['#5e1d2b',WOLFHEAD('#cfc6ca','#ffd35a')],
+  wolfking:['#5e1d2b',WOLFHEAD('#bfb4ba','#ffd35a')+'<path d="M15 12 L17 4 L21 9 L24 2 L27 9 L31 4 L33 12Z" fill="#f2c14e" stroke="#a87a1e" stroke-width=".8"/>'],
+  beauty:['#6a1f45',WOLFHEAD('#f0c3d6','#ff4f8b')+'<path d="M36 34 c-1.6-3-6-2.2-5.2 1.4 c.6 2.4 5.2 5 5.2 5 s4.6-2.6 5.2-5 c.8-3.6-3.6-4.4-5.2-1.4z" fill="#ff4f8b"/>'],
+  mech:['#33363d',WOLFHEAD('#9aa3ad','#ff3b3b')+'<path d="M16 22 h16" stroke="#5c646d" stroke-width="1.2"/><circle cx="15" cy="29" r="1" fill="#5c646d"/><circle cx="33" cy="29" r="1" fill="#5c646d"/><path d="M22 6 l4 0 -3 5 4 0 -6 8 2-6 -3 0z" fill="#ffd35a"/>'],
+  seer:['#2e3f78','<circle cx="24" cy="21" r="11" fill="#9fc7ff" opacity=".85"/><circle cx="20" cy="17" r="3" fill="#fff" opacity=".7"/><path d="M15 38 L33 38 L30 31 L18 31Z" fill="#c79a3a"/><path d="M33 9 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2-3 -3-1.2 3-1.2z" fill="#fff4c2"/>'],
+  psychic:['#4b2f7a','<path d="M7 24 Q24 9 41 24 Q24 39 7 24Z" fill="#f2e9ff"/><circle cx="24" cy="24" r="7" fill="#8a5bd8"/><circle cx="24" cy="24" r="3" fill="#160b22"/><path d="M24 6 v4 M12 10 l2.5 3 M36 10 l-2.5 3 M24 42 v-4" stroke="#e3d2ff" stroke-width="1.6" stroke-linecap="round"/>'],
+  witch:['#3e2560','<ellipse cx="24" cy="34" rx="16" ry="4" fill="#1e1230"/><path d="M15 33 L27 6 L33 33Z" fill="#2a1840"/><path d="M27 6 q6 2 5 8" stroke="#2a1840" stroke-width="3" fill="none"/><rect x="16" y="28" width="16" height="3.5" fill="#8fd36a"/><circle cx="37" cy="40" r="3.5" fill="#8fd36a"/><rect x="36" y="34" width="2" height="3" fill="#8fd36a"/>'],
+  hunter:['#6b4a22','<circle cx="24" cy="24" r="12" fill="none" stroke="#f3d9a0" stroke-width="3"/><path d="M24 7 v9 M24 32 v9 M7 24 h9 M32 24 h9" stroke="#f3d9a0" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="24" r="3" fill="#e0475b"/>'],
+  guard:['#21566a','<path d="M24 7 L37 12 V23 C37 32 31 38 24 41 C17 38 11 32 11 23 V12Z" fill="#cfe7ef"/><path d="M24 11 L33 15 V23 C33 29 29 34 24 36.5Z" fill="#7fb8cc"/>'],
+  knight:['#4a4c5e','<path d="M22.5 5 h3 v25 h-3z" fill="#eef0f6"/><path d="M24 5 l1.5 3 h-3z" fill="#fff"/><rect x="15" y="29" width="18" height="3.5" rx="1.5" fill="#d1a74a"/><rect x="22.5" y="32.5" width="3" height="7" fill="#7a5030"/><circle cx="24" cy="41" r="2.2" fill="#d1a74a"/>'],
+  idiot:['#7a5a1f','<path d="M9 33 L15 11 L21 27 L24 7 L27 27 L33 11 L39 33Z" fill="#e8c84a"/><path d="M21 27 L24 7 L27 27Z" fill="#e0475b"/><circle cx="15" cy="10" r="2.5" fill="#fff4c2"/><circle cx="24" cy="6" r="2.5" fill="#fff4c2"/><circle cx="33" cy="10" r="2.5" fill="#fff4c2"/><rect x="9" y="33" width="30" height="5" rx="2" fill="#c9a12e"/>'],
+  doctor:['#1f6a4e','<circle cx="24" cy="24" r="13" fill="#f4fbf7"/><path d="M21 15 h6 v6 h6 v6 h-6 v6 h-6 v-6 h-6 v-6 h6z" fill="#e0475b"/>']
+};
+const avatar=role=>{const a=AVS[role]||AVS.unknown;return `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="${a[0]}"/>${a[1]}</svg>`};
+const GUN=ok=>`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 15 h31 a2 2 0 0 1 2 2 v6 a2 2 0 0 1-2 2 H21 l-2 3 v3 a2 2 0 0 1-2 2 h-2 l-2 9 a2 2 0 0 1-2 1.6 H6 l3-13 a3 3 0 0 1-3-3 V17 a2 2 0 0 1 2-2z" fill="#d8d2cf"/><path d="M14 25 h7 v3 h-7z" fill="#8c8590"/><rect x="32" y="12" width="3" height="3" fill="#d8d2cf"/><circle cx="37" cy="33" r="9" fill="${ok?'#2f9e64':'#c23347'}"/><path d="${ok?'M32.5 33 l3 3 5.5-6':'M33 29 l8 8 M41 29 l-8 8'}" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`;
+/* 猜身分（只存在自己的瀏覽器） */
+let GUESS={},GUESSG=0,GSEAT=0;
+function loadGuess(g){if(g===GUESSG)return;GUESSG=g;try{GUESS=JSON.parse(localStorage.getItem('ww-guess-'+g)||'{}')}catch(e){GUESS={}}}
+function saveGuess(){try{localStorage.setItem('ww-guess-'+GUESSG,JSON.stringify(GUESS))}catch(e){}}
+function openGuess(seat,cfg){
+  GSEAT=seat;
+  const roles=ORDER.filter(r=>String(cfg||'').includes(R[r].n));
+  let m=$('#gmenu');if(!m){m=document.createElement('div');m.id='gmenu';$('#ring').append(m)}
+  m.innerHTML=`<h4>猜 ${seat}號 的身分（只有你看得到）</h4><div class="gg">${(roles.length?roles:ORDER).map(r=>`<button data-g="${r}">${avatar(r)}${R[r].n}</button>`).join('')}<button data-g="">${avatar('unknown')}清除</button></div><div class="row" style="margin-top:8px"><button class="btn" id="gclose">關閉</button></div>`;
+  m.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(b.dataset.g)GUESS[GSEAT]=b.dataset.g;else delete GUESS[GSEAT];saveGuess();m.remove();render()});
+  $('#gclose').onclick=()=>m.remove();
+}
+
 /* ================= 加密：私密資訊只有本人解得開 ================= */
 const b64=u=>{let s='';new Uint8Array(u).forEach(c=>s+=String.fromCharCode(c));return btoa(s)};
 const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -371,7 +454,7 @@ function record(t,rows,abst,res){VOTES.push({t,r:rows.map(([s,v,sc])=>[+s,v,sc])
 function knownMap(p){const k={};if(isPack(p))P.forEach(x=>{if(isPack(x)&&x!==p)k[x.seat]=x.role});if(p.role==='mech'&&p.knownMate)k[p.knownMate]=S(p.knownMate).role;return k}
 function buildPriv(p){
   return{g:GID,seat:p.seat,role:p.role,learned:p.learned||'',known:knownMap(p),god:!p.alive||!!over,roles:!p.alive?P.map(x=>[x.role,x.learned||'']):null,
-    ask:p.ask?{id:p.ask.id,kind:p.ask.kind,title:p.ask.title,sub:p.ask.sub||'',valid:p.ask.valid||[],btns:p.ask.btns||[],sec:p.ask.sec||0}:null,notes:p.notes.slice(-14)};
+    ask:p.ask?{id:p.ask.id,kind:p.ask.kind,title:p.ask.title,sub:p.ask.sub||'',valid:p.ask.valid||[],btns:p.ask.btns||[],sec:p.ask.sec||0,gest:p.ask.gest||''}:null,gun:p.gun===undefined?'':p.gun?'ok':'no',notes:p.notes.slice(-14)};
 }
 const LASTPRIV=new Map();
 async function sendPriv(p,force){
@@ -504,6 +587,11 @@ async function night(){
     const t=await decide(mech,{kind:'pick',title:'機械狼（女巫技能）：要使用毒藥嗎？',valid:seats(others(mech)),btns:[['不用毒',0]]},()=>{if(Math.random()>=.25)return 0;const c=others(mech).filter(x=>x.claim);return(c.length?rnd(c):rnd(others(mech))).seat});
     if(t){poison.push(t);G.mechPoison=0;note(mech,`你毒了 ${t}號。`)}
   }
+  for(const h of P.filter(p=>p.alive&&(p.role==='hunter'||(p.role==='mech'&&p.learned==='hunter')))){
+    const ok=!poison.includes(h.seat);h.gun=ok;
+    note(h,ok?'開槍狀態：可以開槍。':'開槍狀態：不能開槍（你被毒了）。');
+    await decide(h,{kind:'pick',title:'獵人請睜眼：這是你今晚的開槍狀態',sub:ok?'今晚若出局，你可以開槍。':'你今晚被毒，出局後不能開槍。',valid:[],btns:[['知道了',1]],gest:ok?'ok':'no',sec:15,dflt:1},()=>1);
+  }
   for(const sk of ['seer','psychic'])for(const s of P.filter(p=>has(p,sk))){
     s.checks=s.checks||{};
     const valid=seats(others(s).filter(x=>!s.checks[x.seat]));if(!valid.length)continue;
@@ -516,8 +604,6 @@ async function night(){
   if(kill){const g=prot.has(kill),v=save===kill;if(g===v)dead.set(kill,'knife')}
   poison.forEach(t=>dead.set(t,'poison'));
   if(bea&&dead.has(bea.seat)&&G.charm&&!dead.has(G.charm)&&alive().some(x=>isWolf(x)&&!dead.has(x.seat)))dead.set(G.charm,'charm');
-  for(const h of P.filter(p=>p.alive&&(p.role==='hunter'||(p.role==='mech'&&p.learned==='hunter'))))
-    note(h,dead.get(h.seat)==='poison'||dead.get(h.seat)==='charm'?'你今晚的開槍狀態：不能開槍。':'你今晚的開槍狀態：可以開槍。');
   return dead;
 }
 
@@ -785,7 +871,7 @@ function onPub(d){
 function onPriv(o){if(!o||o.g!==CG)return;CME=o;if(!o.ask||o.ask.id!==SENT)SENT=0;render()}
 
 /* ================= 畫面 ================= */
-function showSetup(){$('#setup').style.display='';$('#game').classList.remove('on');$('#home').hidden=true;renderCfg()}
+function showSetup(){document.body.classList.remove('day');$('#setup').style.display='';$('#game').classList.remove('on');$('#home').hidden=true;renderCfg()}
 function showGame(){if($('#game').classList.contains('on'))return;$('#setup').style.display='none';$('#game').classList.add('on');$('#home').hidden=false}
 let LOGEL=[],curAsk=null,TMR={id:0,end:0},BOOMARM=false,VOTESIG='';
 setInterval(()=>{const el=$('#tmr');if(el&&TMR.end)el.textContent=Math.max(0,Math.ceil((TMR.end-Date.now())/1000))+' 秒'},500);
@@ -808,7 +894,9 @@ function sky(n){return n?'<defs><mask id="mk"><rect width="100" height="100" fil
 function render(){
   const v=view();if(!v.pub||!v.pub.seats)return;
   const {pub,me}=v,ph=pub.ph||['','',0];
+  loadGuess(pub.g);
   $('#ph').textContent=ph[0];$('#ph2').textContent=ph[1];
+  document.body.classList.toggle('day',!ph[2]&&!pub.over);
   const sk=ph[2]?'n':'d';if($('#sky').dataset.k!==sk){$('#sky').dataset.k=sk;$('#sky').innerHTML=sky(ph[2])}
   const ask=me.ask&&me.ask.id!==SENT?me.ask:null;
   const valid=new Set(ask&&ask.kind==='pick'?ask.valid||[]:[]);
@@ -820,14 +908,14 @@ function render(){
     if(me.seat===seat){role=me.role;learned=me.learned}
     else if(me.known&&me.known[seat])role=role||me.known[seat];
     if(!role&&me.roles&&me.roles[i]){role=me.roles[i][0];learned=me.roles[i][1]}
-    const rd=R[role],pk=valid.has(seat);
-    return `<button class="seat${al?'':' dead'}${me.seat===seat?' me':''}${pk?' pick':''}${pub.spk===seat?' spk':''}${rd&&rd.t==='wolf'?' w':''}" style="left:${x}%;top:${y}%" data-s="${seat}"${pk?'':' tabindex="-1"'}>${shf?'<span class="sh">警長</span>':''}<b>${seat}</b><span class="nm${hu?' hu':''}">${esc(name)}</span>${rd?`<span class="rl">${rd.n}${role==='mech'&&R[learned]?'·'+R[learned].n:''}</span>`:''}${!al?'<span class="st">出局</span>':idi?'<span class="st">已翻牌</span>':''}</button>`}).join('');
+    const rd=R[role],pk=valid.has(seat),gs=!rd&&GUESS[seat]&&me.seat!==seat?GUESS[seat]:'';
+    return `<button class="seat${al?'':' dead'}${me.seat===seat?' me':''}${pk?' pick':''}${pub.spk===seat?' spk':''}${rd&&rd.t==='wolf'?' w':''}" style="left:${x}%;top:${y}%" data-s="${seat}">${shf?'<span class="sh">警長</span>':''}<b>${seat}</b><span class="av${gs?' gs':''}">${avatar(rd?role:gs||'unknown')}</span><span class="nm${hu?' hu':''}">${esc(name)}</span>${rd?`<span class="rl">${rd.n}${role==='mech'&&R[learned]?'·'+R[learned].n:''}</span>`:gs?`<span class="rl">猜${R[gs].n}</span>`:''}${!al?'<span class="st">出局</span>':idi?'<span class="st">已翻牌</span>':''}</button>`}).join('');
   const key=ask?ask.id:'x'+(pub.over||'')+(SENT?'s':'')+(me.god?'g':'');
   if(curAsk!==key){
     curAsk=key;
     if(ask&&ask.sec)TMR={id:ask.id,end:Date.now()+ask.sec*1000};else TMR={id:0,end:0};
     if(ask&&ask.kind==='speech')$('#act').innerHTML=`<p class="q">${esc(ask.title)}${ask.sec?'<span id="tmr"></span>':'<span id="tmr">不限時</span>'}<small>用麥克風講，或在下面打字（可留空）。講完按「結束發言」。Ctrl+Enter 送出。</small></p><textarea id="sp" rows="2" maxlength="300" placeholder="文字發言（選填）"></textarea><div class="btns"><button class="btn pri" data-sp="1">結束發言</button></div>`;
-    else if(ask)$('#act').innerHTML=`<p class="q">${esc(ask.title)}${ask.sec?'<span id="tmr"></span>':''}${ask.sub?`<small>${esc(ask.sub)}</small>`:''}${(ask.valid||[]).length?'<small>點選圓桌上的座位。</small>':''}</p><div class="btns">${(ask.btns||[]).map((b,i)=>`<button class="btn${!(ask.valid||[]).length&&i===0?' pri':''}" data-b="${i}">${esc(b[0])}</button>`).join('')}</div>`;
+    else if(ask)$('#act').innerHTML=`<p class="q">${esc(ask.title)}${ask.sec?'<span id="tmr"></span>':''}${ask.sub?`<small>${esc(ask.sub)}</small>`:''}${ask.gest?`<span class="gest">${GUN(ask.gest==='ok')}<b>${ask.gest==='ok'?'可以開槍':'不能開槍'}</b></span>`:''}${(ask.valid||[]).length?'<small>點選圓桌上的座位。</small>':''}</p><div class="btns">${(ask.btns||[]).map((b,i)=>`<button class="btn${!(ask.valid||[]).length&&i===0?' pri':''}" data-b="${i}">${esc(b[0])}</button>`).join('')}</div>`;
     else if(pub.over)$('#act').innerHTML=v.local?`<p class="q">遊戲結束</p><div class="btns"><button class="btn pri" id="again">同設定再來一局</button><button class="btn" id="back">回大廳改設定</button></div>`:'<p class="mute" style="margin:0">遊戲結束，等待主持人開下一局。</p>';
     else $('#act').innerHTML=`<p class="mute" style="margin:0">${SENT?'已送出，等待其他玩家…':me.god?'你已出局（或觀戰中），以上帝視角觀看。':'其他玩家行動中…'}</p>`;
     if(ask&&ask.kind==='speech'){const t=$('#sp');t.focus({preventScroll:true});t.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))submit(ask.id,t.value.trim())}}
@@ -842,7 +930,7 @@ function render(){
   else if(wt)wt.remove();
   const myRole=R[me.role];
   const canBoom=myRole&&PACK.includes(me.role)&&!me.god&&pub.bk&&!pub.over;
-  $('#mine').innerHTML=myRole?`<h3>${me.seat}號｜你的身分：<span>${myRole.n}${me.role==='mech'&&R[me.learned]?'（學到 '+R[me.learned].n+'）':''}</span></h3><ul>${(me.notes||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${canBoom?`<div class="row" style="margin-top:10px"><button class="btn" id="boom" style="border-color:var(--red);color:#ffb3b8">${BOOMARM?'確定自爆？再按一次':'自爆'}</button></div>`:''}`:`<h3>${pub.over?'遊戲結束':v.local?'觀戰中':'等待身分…'}</h3><p class="mute" style="margin:0;font-size:14px">${esc(pub.cfg||'')}</p>`;
+  $('#mine').innerHTML=myRole?`<div class="row" style="gap:12px;align-items:center"><span style="width:56px;height:56px;display:block">${avatar(me.role)}</span><h3 style="margin:0">${me.seat}號｜你的身分：<span>${myRole.n}${me.role==='mech'&&R[me.learned]?'（學到 '+R[me.learned].n+'）':''}</span></h3></div>${me.gun?`<span class="gun">${GUN(me.gun==='ok')}${me.gun==='ok'?'開槍狀態：可以開槍':'開槍狀態：不能開槍'}</span>`:''}<ul>${(me.notes||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${canBoom?`<div class="row" style="margin-top:10px"><button class="btn" id="boom" style="border-color:var(--red);color:#ffb3b8">${BOOMARM?'確定自爆？再按一次':'自爆'}</button></div>`:''}`:`<h3>${pub.over?'遊戲結束':v.local?'觀戰中':'等待身分…'}</h3><p class="mute" style="margin:0;font-size:14px">${esc(pub.cfg||'')}</p>`;
   if($('#boom'))$('#boom').onclick=()=>{if(!BOOMARM){BOOMARM=true;render();setTimeout(()=>{BOOMARM=false;render()},4000);return}BOOMARM=false;sendBoom()};
   renderVotes(pub.votes);
   micGate(v);
@@ -858,7 +946,7 @@ function render(){
   });
   if(stick)L.scrollTop=L.scrollHeight;
 }
-$('#seats').onclick=e=>{const s=e.target.closest('.seat');if(!s)return;const v=view(),a=v.me.ask;if(a&&a.id!==SENT&&a.kind==='pick'&&(a.valid||[]).includes(+s.dataset.s))submit(a.id,+s.dataset.s)};
+$('#seats').onclick=e=>{const s=e.target.closest('.seat');if(!s)return;const v=view(),a=v.me.ask,n=+s.dataset.s;if(a&&a.id!==SENT&&a.kind==='pick'&&(a.valid||[]).includes(n)){submit(a.id,n);return}if(v.me.seat!==n&&v.pub)openGuess(n,v.pub.cfg)};
 async function submit(id,val){
   if(!ROOMREF||NET.host){resolveAsk(ME,id,val);return}
   SENT=id;curAsk=null;render();
